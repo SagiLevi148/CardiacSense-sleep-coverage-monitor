@@ -1,0 +1,37 @@
+<section id="patient-{{ p.patient_id }}">
+  <h2>Patient {{ p.patient_id }} — {{ p.display_name }}</h2>
+
+  <div class="cards">
+    <div class="card"><div class="label">files</div><div class="value">{{ p.file_count }}</div></div>
+    <div class="card"><div class="label">sessions</div><div class="value">{{ p.session_count }}</div></div>
+    <div class="card"><div class="label">recorded hrs</div><div class="value">{{ "%.1f"|format(p.total_recorded_hours) }}</div></div>
+    <div class="card"><div class="label">full nights</div><div class="value">{{ p.full_nights }}</div></div>
+    <div class="card"><div class="label">partial</div><div class="value">{{ p.partial_nights }}</div></div>
+    <div class="card"><div class="label">streak</div><div class="value">{{ p.longest_full_night_streak }}</div></div>
+    <div class="card"><div class="label">frag.</div><div class="value">{{ "%.2f"|format(p.fragmentation_index) }}</div></div>
+    <div class="card"><div class="label">last rec.</div><div class="value" style="font-size:15px;">{{ p.last_recording_date or "—" }}</div></div>
+  </div>
+
+  <h3>Nightly coverage</h3>
+  {{ patient_charts[p.patient_id].nightly | safe }}
+
+  <h3>Sessions</h3>
+  {{ patient_charts[p.patient_id].gantt | safe }}
+
+  <h3>Coverage distribution</h3>
+  {{ patient_charts[p.patient_id].histogram | safe }}
+
+  <h3>Quality flags</h3>
+  {% set pflags = flags_by_patient.get(p.patient_id, []) %}
+  {% if pflags %}
+    <ul class="flags">
+    {% for f in pflags %}
+      <li class="sev-{{ f.severity }}">
+        <span class="kind">{{ f.kind }}</span> — {{ f.description }}
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No quality flags.</p>
+  {% endif %}
+</section>

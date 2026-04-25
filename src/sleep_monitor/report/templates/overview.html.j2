@@ -1,0 +1,50 @@
+<section>
+  <h2>Cohort summary</h2>
+  <div class="cards">
+    <div class="card"><div class="label">patients</div><div class="value">{{ cohort.patient_count }}</div></div>
+    <div class="card"><div class="label">files</div><div class="value">{{ cohort.total_files }}</div></div>
+    <div class="card"><div class="label">recorded hours</div><div class="value">{{ "%.1f"|format(cohort.total_recorded_hours) }}</div></div>
+    <div class="card"><div class="label">full nights</div><div class="value">{{ cohort.total_full_nights }}</div></div>
+    <div class="card"><div class="label">quality flags</div><div class="value">{{ flag_count }}</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Patients</h2>
+  <div class="patient-nav">
+    {% for p in cohort.patients %}
+      <a href="#patient-{{ p.patient_id }}">{{ p.patient_id }} · {{ p.display_name }}</a>
+    {% endfor %}
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>patient</th><th>files</th><th>sessions</th>
+      <th>hours</th><th>nights</th><th>full</th><th>partial</th>
+      <th>med. coverage</th><th>frag.</th><th>last rec.</th>
+    </tr></thead>
+    <tbody>
+    {% for p in cohort.patients %}
+      <tr>
+        <td><a href="#patient-{{ p.patient_id }}">{{ p.patient_id }} — {{ p.display_name }}</a></td>
+        <td>{{ p.file_count }}</td>
+        <td>{{ p.session_count }}</td>
+        <td>{{ "%.1f"|format(p.total_recorded_hours) }}</td>
+        <td>{{ p.nights_with_any_data }}</td>
+        <td>{{ p.full_nights }}</td>
+        <td>{{ p.partial_nights }}</td>
+        <td class="{% if p.median_coverage_ratio >= 0.8 %}cov-high{% elif p.median_coverage_ratio >= 0.25 %}cov-mid{% else %}cov-low{% endif %}">
+          {{ "%.0f%%"|format(p.median_coverage_ratio * 100) }}
+        </td>
+        <td>{{ "%.2f"|format(p.fragmentation_index) }}</td>
+        <td>{{ p.last_recording_date or "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Cohort night coverage</h2>
+  {{ cohort_heatmap_html | safe }}
+</section>

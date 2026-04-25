@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sleep Coverage Monitor — {{ cohort.generated_at }}</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+         margin: 0; background: #f7f8fa; color: #1f2937; }
+  header { background: #0f172a; color: #f1f5f9; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header .meta { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+  main { padding: 24px 28px 60px; max-width: 1400px; margin: 0 auto; }
+  section { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(15,23,42,.07); }
+  section h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; color: #0f172a; }
+  section h3 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; color: #334155; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .card { background: #f1f5f9; border-radius: 6px; padding: 12px 14px; }
+  .card .label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .02em; }
+  .card .value { font-size: 24px; font-weight: 600; color: #0f172a; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; color: #475569; font-weight: 600; text-align: right;
+       position: sticky; top: 0; }
+  th:first-child, td:first-child { text-align: left; }
+  .cov-low { color: #b03a2e; }
+  .cov-mid { color: #d4a017; }
+  .cov-high { color: #1b7f3a; }
+  .empty { color: #94a3b8; font-style: italic; }
+  .patient-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .patient-nav a { background: #e2e8f0; padding: 4px 10px; border-radius: 999px;
+                   text-decoration: none; color: #334155; font-size: 12px; }
+  .patient-nav a:hover { background: #cbd5e1; }
+  .flags { list-style: none; padding-left: 0; }
+  .flags li { padding: 6px 10px; border-left: 3px solid #cbd5e1; margin-bottom: 4px;
+              background: #f8fafc; font-size: 13px; }
+  .flags li.sev-warn { border-color: #d4a017; }
+  .flags li.sev-error { border-color: #b03a2e; background: #fef2f2; }
+  .kind { font-weight: 600; color: #334155; text-transform: uppercase; font-size: 11px; }
+  footer { color: #94a3b8; font-size: 12px; padding: 14px 28px; text-align: center; }
+</style>
+<script>{{ plotlyjs | safe }}</script>
+</head>
+<body>
+<header>
+  <h1>Sleep Coverage Monitor</h1>
+  <div class="meta">
+    run {{ cohort.generated_at }} — {{ cohort.patient_count }} patients,
+    {{ cohort.total_files }} files, {{ "%.1f"|format(cohort.total_recorded_hours) }} recorded hours,
+    {{ cohort.total_full_nights }} full nights
+  </div>
+</header>
+
+<main>
+{% include "overview.html.j2" %}
+
+{% for p in cohort.patients %}
+  {% include "patient_section.html.j2" %}
+{% endfor %}
+
+<footer>
+  config: gap={{ settings_snapshot.session_gap_min }} min ·
+  window={{ settings_snapshot.night_window }} {{ settings_snapshot.timezone }} ·
+  full≥{{ "%.0f"|format(settings_snapshot.full_ratio * 100) }}% cov /
+  gap≤{{ settings_snapshot.full_max_gap_min }} min
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Patients tracked by the sleep-coverage monitor.
+# Add new patients by appending an entry here. No code change required.
+# Timezone is fixed globally to Asia/Jerusalem (see settings.yaml:night.timezone);
+# if a patient's device is ever abroad, it surfaces as a quality flag rather than via per-patient TZ.
+
+patients:
+  - id: 3489
+    display_name: "P-3489"
+    cohort: "initial"
+  - id: 3525
+    display_name: "P-3525"
+    cohort: "initial"
+  - id: 3573
+    display_name: "P-3573"
+    cohort: "initial"
+  - id: 3587
+    display_name: "P-3587"
+    cohort: "initial"
+  - id: 3588
+    display_name: "P-3588"
+    cohort: "initial"
+  - id: 3616
+    display_name: "P-3616"
+    cohort: "initial"
+  - id: 3644
+    display_name: "P-3644"
+    cohort: "initial"

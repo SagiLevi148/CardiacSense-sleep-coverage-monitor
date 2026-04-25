@@ -1,0 +1,38 @@
+# Global settings for the sleep-coverage monitor.
+# Thresholds are starting points; tune after first real runs.
+
+aws:
+  # Points at the existing project's config.json, whose `environments.prod` block is
+  # read as the source of truth for PROD credentials. The new project never writes
+  # credentials of its own and never mutates this file.
+  existing_config_path: "../CardiacSense-s3-downloader-tool/config.json"
+  environment: "prod"               # which env inside that config.json to load
+  flow: "sleep_flow"                # only sleep_flow is in scope for Phase 1
+
+paths:
+  cache_dir: "data/cache"
+  runs_dir: "data/runs"
+
+probe:
+  probe_bytes: 8192                 # matches existing tool's probe_time_range default
+  max_workers: 16                   # parallel probes
+  retry_on_failure: 1               # one retry before marking probe_success=false
+
+session:
+  gap_threshold_min: 15             # files merged into a session if gap <= this many minutes
+
+night:
+  timezone: "Asia/Jerusalem"
+  window_start_local: "22:00"
+  window_end_local: "08:00"
+  full_night_min_coverage_ratio: 0.80
+  full_night_max_largest_gap_min: 30
+  partial_night_min_coverage_ratio: 0.25
+  day_recording_min_duration_min: 20
+
+quality_flags:
+  upload_lag_outlier_min: 120       # flag files with upload_lag > 2h
+  silent_dropout_days: 3            # flag patients with no file for >= N days
+  tiny_file_max_duration_s: 10
+  future_ts_tolerance_min: 5
+  earliest_plausible_year: 2020
